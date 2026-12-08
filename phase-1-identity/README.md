@@ -46,6 +46,18 @@ I replaced Entra ID security defaults with three Conditional Access policies:
 - **What If tool:** confirmed CA002 applies when the client app is "Other clients" (legacy authentication).
 - Checked the admin account had an MFA method registered before switching CA001 on, to avoid locking it out.
 
+**CA001 in report-only mode** – the sign-in log shows the policy would have required MFA:
+
+![CA001 report-only result in the sign-in logs](ca001-report-only.png)
+
+**What If – user1:** CA001 applies.
+
+![What If result showing CA001 applies to user1](whatif-user1.png)
+
+**What If – break-glass account:** CA001 does not apply, because of the exclusion.
+
+![What If result showing CA001 does not apply to the break-glass account](whatif-breakglass.png)
+
 ### 4. Privileged Identity Management (just-in-time admin)
 
 - `labadmin` made **eligible**, not active, for the **Security Administrator** role
@@ -65,6 +77,12 @@ I replaced Entra ID security defaults with three Conditional Access policies:
 | Approval requested | labadmin |
 | Request approved | Admin (a different account – separation of duties) |
 | Role activated, expiring automatically after 2 hours | labadmin |
+
+![PIM resource audit log showing the request, approval and activation](pim-audit.png)
+
+The active assignment, ending exactly 2 hours after activation:
+
+![PIM active assignment with its end time](pim-active.png)
 
 **Why:** standing admin rights are a prime target for attackers. With PIM, `labadmin` holds no admin rights by default; they are granted on request, for a limited time, with MFA, a recorded reason, approval and a full audit trail.
 
@@ -93,19 +111,7 @@ I replaced Entra ID security defaults with three Conditional Access policies:
 
 ---
 
-## Screenshots
-
-| File | Shows |
-|---|---|
-| `screenshots/ca-policies.png` | The three Conditional Access policies |
-| `screenshots/ca001-report-only.png` | Sign-in log Report-only tab for CA001 |
-| `screenshots/whatif-user1.png` | What If: CA001 applies to user1 |
-| `screenshots/whatif-breakglass.png` | What If: break-glass excluded |
-| `screenshots/pim-settings.png` | Security Administrator activation settings |
-| `screenshots/pim-active.png` | Active assignment with 2-hour end time |
-| `screenshots/pim-audit.png` | PIM audit log showing the full approval workflow |
-
-Tenant names and user principal names are redacted in screenshots.
+*Tenant names and user principal names are redacted in all screenshots.*
 
 ---
 
