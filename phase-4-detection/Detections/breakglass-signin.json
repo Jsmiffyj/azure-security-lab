@@ -1,0 +1,27 @@
+{
+  "kind": "NRT",
+  "properties": {
+    "displayName": "Break-glass account sign-in",
+    "description": "Any sign-in attempt, successful or failed, on the emergency access account. Expected usage: none outside a declared emergency.",
+    "severity": "High",
+    "enabled": true,
+    "query": "SigninLogs\n| where UserId == \"<BREAK-GLASS-OBJECT-ID>\"\n| project TimeGenerated, UserPrincipalName, UserId, ResultType, ResultDescription, IPAddress, Location, AppDisplayName, ConditionalAccessStatus",
+    "suppressionDuration": "PT1H",
+    "suppressionEnabled": false,
+    "tactics": ["InitialAccess", "PrivilegeEscalation"],
+    "techniques": ["T1078"],
+    "entityMappings": [
+      { "entityType": "Account", "fieldMappings": [ { "identifier": "AadUserId", "columnName": "UserId" } ] },
+      { "entityType": "IP", "fieldMappings": [ { "identifier": "Address", "columnName": "IPAddress" } ] }
+    ],
+    "incidentConfiguration": {
+      "createIncident": true,
+      "groupingConfiguration": {
+        "enabled": false,
+        "reopenClosedIncident": false,
+        "lookbackDuration": "PT5H",
+        "matchingMethod": "AllEntities"
+      }
+    }
+  }
+}

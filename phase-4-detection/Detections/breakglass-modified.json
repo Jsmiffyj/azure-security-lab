@@ -1,0 +1,32 @@
+{
+  "kind": "Scheduled",
+  "properties": {
+    "displayName": "Break-glass account modified",
+    "description": "Any change to the emergency access account (password reset, MFA method, role or property change). Excludes automatic follow-up events from the Microsoft password reset service, which are side effects of a change already captured with a real actor.",
+    "severity": "High",
+    "enabled": true,
+    "query": "AuditLogs\n| where TargetResources has \"<BREAK-GLASS-OBJECT-ID>\"\n| extend Actor = coalesce(tostring(InitiatedBy.user.userPrincipalName), tostring(InitiatedBy.app.displayName))\n| extend ActorIP = tostring(InitiatedBy.user.ipAddress)\n| where Actor != \"Microsoft password reset service\"\n| project TimeGenerated, OperationName, Result, Actor, ActorIP",
+    "queryFrequency": "PT5M",
+    "queryPeriod": "PT5M",
+    "triggerOperator": "GreaterThan",
+    "triggerThreshold": 0,
+    "suppressionDuration": "PT1H",
+    "suppressionEnabled": false,
+    "tactics": ["Persistence", "PrivilegeEscalation"],
+    "techniques": ["T1098"],
+    "eventGroupingSettings": { "aggregationKind": "SingleAlert" },
+    "entityMappings": [
+      { "entityType": "Account", "fieldMappings": [ { "identifier": "FullName", "columnName": "Actor" } ] },
+      { "entityType": "IP", "fieldMappings": [ { "identifier": "Address", "columnName": "ActorIP" } ] }
+    ],
+    "incidentConfiguration": {
+      "createIncident": true,
+      "groupingConfiguration": {
+        "enabled": true,
+        "reopenClosedIncident": false,
+        "lookbackDuration": "PT1H",
+        "matchingMethod": "AnyAlert"
+      }
+    }
+  }
+}
