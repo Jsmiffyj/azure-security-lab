@@ -11,13 +11,12 @@ terraform {
 # --- Connect to your subscription ---
 provider "azurerm" {
   features {}
-  subscription_id = "bd1c2a00-88e1-4e9c-8e1e-e2525eb895c5"
 }
 
 # --- A separate resource group, so the whole phase can be removed in one go ---
 resource "azurerm_resource_group" "lab" {
   name     = "rg-lab-iac"
-  location = "uksouth"
+  location = "swedencentral"
 }
 
 # --- Network ---
