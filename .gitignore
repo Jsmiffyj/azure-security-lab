@@ -3,3 +3,4 @@
 *.tfvars
 .terraform/
 crash.log
+*tfplan*

@@ -40,16 +40,12 @@ resource "azurerm_network_security_group" "app" {
   location            = azurerm_resource_group.lab.location
   resource_group_name = azurerm_resource_group.lab.name
 
-  security_rule {
-    name                       = "allow-rdp-from-anywhere"
-    priority                   = 100
-    direction                  = "Inbound"
-    access                     = "Allow"
-    protocol                   = "Tcp"
-    source_port_range          = "*"
-    destination_port_range     = "3389"
-    source_address_prefix      = "*"
-    destination_address_prefix = "*"
+  security_rule = []
+
+  # Defender for Cloud JIT adds and removes rules on this NSG at runtime.
+  # Ignore them so Terraform doesn't delete JIT's deny/allow rules.
+  lifecycle {
+    ignore_changes = [security_rule]
   }
 }
 
@@ -60,7 +56,7 @@ resource "azurerm_subnet_network_security_group_association" "app" {
 
 # --- INSECURE ON PURPOSE: storage allowing HTTP and public access ---
 resource "azurerm_storage_account" "lab" {
-  name                     = "stlabiacjosh1215"   # <-- change this
+  name                     = "stlabiacjosh1215"
   resource_group_name      = azurerm_resource_group.lab.name
   location                 = azurerm_resource_group.lab.location
   account_tier             = "Standard"
