@@ -11,6 +11,7 @@ terraform {
 # --- Connect to your subscription ---
 provider "azurerm" {
   features {}
+  storage_use_azuread = true
 }
 
 # --- A separate resource group, so the whole phase can be removed in one go ---
@@ -54,7 +55,6 @@ resource "azurerm_subnet_network_security_group_association" "app" {
   network_security_group_id = azurerm_network_security_group.app.id
 }
 
-# --- INSECURE ON PURPOSE: storage allowing HTTP and public access ---
 resource "azurerm_storage_account" "lab" {
   name                     = "stlabiacjosh1215"
   resource_group_name      = azurerm_resource_group.lab.name
@@ -62,7 +62,27 @@ resource "azurerm_storage_account" "lab" {
   account_tier             = "Standard"
   account_replication_type = "LRS"
 
-  https_traffic_only_enabled      = false
-  allow_nested_items_to_be_public = true
-  public_network_access_enabled   = true
+  https_traffic_only_enabled      = true     # was false before
+  min_tls_version                 = "TLS1_2"
+  allow_nested_items_to_be_public = false    # was true before
+  public_network_access_enabled   = false    # was true before
+  shared_access_key_enabled       = false
+
+  network_rules {
+    default_action = "Deny"
+  }
+
+  blob_properties {
+    delete_retention_policy {
+      days = 7
+    }
+    container_delete_retention_policy {
+      days = 7
+    }
+  }
+  
+  #checkov:skip=CKV_AZURE_33:No queues in use; storage logging handled via diagnostic settings
+  #checkov:skip=CKV_AZURE_206:Disposable lab data; LRS acceptable
+  #checkov:skip=CKV2_AZURE_33:Public network access disabled; no consumers require a private endpoint
+  #checkov:skip=CKV2_AZURE_1:Microsoft-managed keys sufficient; no regulatory need for CMK
 }

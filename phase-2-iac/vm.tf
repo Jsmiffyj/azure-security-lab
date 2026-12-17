@@ -19,6 +19,9 @@ resource "azurerm_network_interface" "vm" {
     private_ip_address_allocation = "Dynamic"
     public_ip_address_id          = azurerm_public_ip.vm.id
   }
+
+  #checkov:skip=CKV_AZURE_119:Public IP protected by Defender for Cloud JIT; Bastion would be used in production
+  
 }
 
 # A small Windows Server VM
@@ -46,4 +49,7 @@ resource "azurerm_windows_virtual_machine" "vm" {
   lifecycle {
     ignore_changes = [admin_password]
   }
+  
+  #checkov:skip=CKV_AZURE_50:Extensions required for Defender for Endpoint (MDE.Windows)
+  #checkov:skip=CKV_AZURE_151:Managed disks encrypted at rest by default (SSE, platform-managed keys)
 }
