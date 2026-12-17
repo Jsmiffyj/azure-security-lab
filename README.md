@@ -4,8 +4,8 @@ Hands-on Azure and Entra ID security lab, aligned with Microsoft SC-500.
 
 ## Phases
 1. ✅ [Identity](phase-1-identity/) – conditional access, PIM, break-glass accounts
-2. Infrastructure as code – Terraform deployment scanned with Checkov
-3. Posture – Defender for Cloud recommendations and secure score
+2. ✅ [Infrastructure as code](phase-2-iac/) – Terraform deployment scanned with Checkov
+3. ✅ [Posture](phase-2-iac/) – Defender for Cloud recommendations and secure score
 4. ✅ [Detection](phase-4-detection/) – Microsoft Sentinel with KQL detections mapped to MITRE ATT&CK
 5. AI security – securing an Azure AI Foundry app against prompt injection
 
